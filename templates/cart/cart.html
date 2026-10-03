@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <section class="content-page cart-page">
+    <div class="page-header">
+      <div>
+        <span class="tag">Your bag</span>
+        <h1>Shopping cart</h1>
+      </div>
+      <a href="{% url 'products:list' %}" class="text-link">Continue shopping</a>
+    </div>
+
+    <div id="cart-items">
+      {% include 'cart/cart_items.html' %}
+    </div>
+  </section>
+{% endblock %}

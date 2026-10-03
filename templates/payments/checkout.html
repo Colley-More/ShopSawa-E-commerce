@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <section class="content-page checkout-page">
+    <div class="page-header">
+      <div>
+        <span class="tag">Secure payment</span>
+        <h1>Checkout</h1>
+      </div>
+      <a href="{% url 'cart:view' %}" class="text-link">Back to cart</a>
+    </div>
+
+    <div class="checkout-layout">
+      <div class="checkout-card">
+        <h3>Payment details</h3>
+        {% if error %}
+          <div class="error-box">{{ error }}</div>
+        {% endif %}
+        <form method="post" class="checkout-form">
+          {% csrf_token %}
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" placeholder="2547XXXXXXXX" required />
+          <small>You will be prompted to enter your M-PESA PIN on your phone to complete the transaction.</small>
+          <button type="submit" class="primary-btn checkout-submit">Pay with M-PESA</button>
+        </form>
+      </div>
+
+      <aside class="summary-panel">
+        <h3>Order summary</h3>
+        <div class="summary-row">
+          <span>Amount due</span>
+          <strong>KSh {{ total }}</strong>
+        </div>
+        <div class="summary-row muted">
+          <span>Payment</span>
+          <strong>M-PESA</strong>
+        </div>
+        <div class="summary-row muted">
+          <span>Delivery</span>
+          <strong>Free</strong>
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

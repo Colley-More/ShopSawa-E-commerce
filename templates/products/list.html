@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <section class="showcase">
+    
+  </section>
+
+  <div class="trust-bar" aria-label="Store trust metrics">
+    <div><span class="shield">✓</span> 100% Secure Payments</div>
+    <div><span class="icon">🚚</span> Quick &amp; Reliable Delivery</div>
+    <div><span class="icon">☎</span> 24/7 Customer Support</div>
+  </div>
+
+  <div class="category-strip" aria-label="Categories">
+    <a href="{% url 'products:list' %}?category=products" class="category-chip {% if selected_category == 'products' %}active{% endif %}">Products</a>
+    <a href="{% url 'products:list' %}?category=home" class="category-chip {% if selected_category == 'home' %}active{% endif %}">Home</a>
+    <a href="{% url 'products:list' %}?category=tech" class="category-chip {% if selected_category == 'tech' %}active{% endif %}">Tech</a>
+    <a href="{% url 'products:list' %}?category=lifestyle" class="category-chip {% if selected_category == 'lifestyle' %}active{% endif %}">Lifestyle</a>
+  </div>
+
+  <section class="shop-categories" aria-label="Shop by category">
+    <div class="section-header">
+      <div>
+        <span class="tag">Shop by category</span>
+        <h2>Trending essentials</h2>
+      </div>
+    </div>
+
+    <div class="category-grid">
+      <a href="{% url 'products:list' %}?category=tech" class="category-showcase tech-card">
+        <img src="/images/gaming-laptop.jpg" alt="Tech deals">
+        <div class="showcase-copy">
+          <span>Latest tech</span>
+          <strong>Laptops &amp; gadgets</strong>
+        </div>
+      </a>
+      <a href="{% url 'products:list' %}?category=home" class="category-showcase home-card">
+        <img src="/images/air-fryer.jpg" alt="Home essentials">
+        <div class="showcase-copy">
+          <span>Home must-haves</span>
+          <strong>Smart living</strong>
+        </div>
+      </a>
+      <a href="{% url 'products:list' %}?category=lifestyle" class="category-showcase lifestyle-card">
+        <img src="/images/running-shoes.jpg" alt="Lifestyle picks">
+        <div class="showcase-copy">
+          <span>Style &amp; comfort</span>
+          <strong>Daily essentials</strong>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="products" class="products-section">
+    <div class="section-header">
+      <div>
+        <span class="tag">Featured</span>
+        <h2>Featured Products</h2>
+      </div>
+      <a href="{% url 'cart:view' %}" class="text-link">Your Cart</a>
+    </div>
+
+    <div class="products-layout">
+      <div class="product-grid">
+        {% for p in products %}
+          <article class="product-card">
+            <div class="product-media">
+              {% if p.image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}">
+              {% elif p.image_url %}
+                <img src="{{ p.image_url }}" alt="{{ p.name }}">
+              {% else %}
+                <img src="/images/gaming-laptop.jpg" alt="{{ p.name }}">
+              {% endif %}
+            </div>
+            <div class="product-info">
+              <div class="product-meta">
+                <span>{{ p.category|title }}</span>
+                <span>Free delivery</span>
+              </div>
+              <h3>{{ p.name }}</h3>
+              <p>{{ p.description|truncatechars:90 }}</p>
+              <div class="product-footer">
+                <div class="price-block">
+                  <span>Price</span>
+                  <strong>KSh {{ p.price }}</strong>
+                </div>
+                <div class="product-actions">
+                  <form method="post" action="{% url 'cart:add' p.id %}" class="cart-form">
+                    {% csrf_token %}
+                    <button
+                      hx-post="{% url 'cart:add_htmx' p.id %}"
+                      hx-target="#mini-cart"
+                      hx-swap="outerHTML"
+                      class="add-cart-btn"
+                      type="submit"
+                    >
+                      Add to Cart
+                    </button>
+                  </form>
+                  <a href="{% url 'cart:buy_now' p.id %}" class="secondary-btn inner-btn">Buy Now</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">
+            <h3>No products available in this category yet.</h3>
+            <p>Check back soon for fresh additions to the collection.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="mini-cart-panel">
+        <div class="panel-title">Your Cart</div>
+        <div id="mini-cart-panel">{% include 'cart/mini_cart.html' %}</div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

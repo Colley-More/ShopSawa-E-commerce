@@ -1,0 +1,8 @@
+Django>=4.2
+requests
+Pillow
+celery
+redis
+django-tailwind
+mysqlclient
+python-dotenv

@@ -1,0 +1,79 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ShopSawa </title>
+    <meta name="description" content="ShopSawa is a modern ecommerce storefront for home, tech, and lifestyle essentials.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a href="{% url 'products:list' %}" class="brand" aria-label="ShopSawa home">
+          <span class="brand-mark">S</span>
+          <span class="brand-text">ShopSawa</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="{% url 'products:list' %}?category=products">Products</a>
+          <a href="{% url 'products:list' %}?category=home">Home</a>
+          <a href="{% url 'products:list' %}?category=tech">Tech</a>
+          <a href="{% url 'products:list' %}?category=lifestyle">Lifestyle</a>
+        </nav>
+
+        <div class="nav-actions">
+          {% if user.is_authenticated %}
+            <span class="welcome-link">Hi, {{ user.username }}</span>
+            <a href="{% url 'logout' %}" class="ghost-link">Logout</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="ghost-link">Login</a>
+            <a href="{% url 'register' %}" class="primary-btn small-btn">Register</a>
+          {% endif %}
+          <div id="mini-cart">{% include 'cart/mini_cart.html' %}</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-wrap">
+        <div>
+          <a href="{% url 'products:list' %}" class="brand footer-brand">
+            <span class="brand-mark">S</span>
+            <span class="brand-text">ShopSawa</span>
+          </a>
+        </div>
+        <div class="footer-links">
+          <a href="#">Shipping</a>
+          <a href="#">Returns</a>
+          <a href="#">Support</a>
+        </div>
+        <p>© 2026 ShopSawa Store</p>
+      </div>
+    </footer>
+
+    <script src="https://unpkg.com/htmx.org@1.9.2"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const csrfCookie = document.cookie
+          .split('; ')
+          .find(row => row.startsWith('csrftoken='));
+        const csrfToken = csrfCookie ? decodeURIComponent(csrfCookie.split('=')[1]) : '';
+
+        if (window.htmx && csrfToken) {
+          htmx.on('htmx:configRequest', function (evt) {
+            evt.detail.headers['X-CSRFToken'] = csrfToken;
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2 class="text-xl font-semibold mb-4">Checkout Started</h2>
+  <div class="bg-white p-4 rounded shadow">
+    <p>Order {{ order.id }} initiated. M-PESA response:</p>
+    <pre class="mt-2 bg-gray-100 p-2 rounded">{{ response|safe }}</pre>
+    <p class="mt-4">You will receive a prompt on your phone to complete payment.</p>
+  </div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <section class="auth-page">
+    <div class="auth-card">
+      <span class="tag">Account access</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to complete your M-PESA payment securely.</p>
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next|default:next|default:'' }}">
+        {{ form.as_p }}
+        <button type="submit" class="primary-btn">Log in</button>
+      </form>
+
+      <p class="auth-switch">
+        New here?
+        <a href="{% url 'register' %}">Create an account</a>
+      </p>
+    </div>
+  </section>
+{% endblock %}

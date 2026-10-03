@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtualenv
+.venv/
+venv/
+env/
+ENV/
+
+# Django / local
+db.sqlite3
+e-commerce
+*.log
+local_settings.py
+media/
+staticfiles/
+
+# Env files
+.env
+.env.*
+
+# IDEs
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# pytest
+.pytest_cache/

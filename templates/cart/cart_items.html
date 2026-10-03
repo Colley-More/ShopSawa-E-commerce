@@ -1,0 +1,70 @@
+{% if items %}
+  <div class="cart-layout">
+    <div class="cart-table-wrap">
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr id="cart-item-{{ item.product.id }}">
+              <td>
+                <div class="item-name-wrap">
+                  <div class="item-badge">{{ item.product.name|slice:':2'|upper }}</div>
+                  <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <small>KSh {{ item.product.price }} each</small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="qty-controls">
+                  <button hx-post="{% url 'cart:update_qty' item.product.id %}" hx-vals='{"action":"dec"}' hx-target="#cart-items" hx-swap="innerHTML" type="button" class="qty-btn">−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button hx-post="{% url 'cart:update_qty' item.product.id %}" hx-vals='{"action":"inc"}' hx-target="#cart-items" hx-swap="innerHTML" type="button" class="qty-btn">+</button>
+                </div>
+              </td>
+              <td class="amount">KSh {{ item.subtotal }}</td>
+              <td>
+                <form hx-post="{% url 'cart:update_qty' item.product.id %}" hx-target="#cart-items" hx-swap="innerHTML" class="inline-form">
+                  <input type="hidden" name="action" value="set" />
+                  <input name="qty" type="number" min="0" value="{{ item.quantity }}" class="qty-input" />
+                  <button type="submit" class="set-btn">Set</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="summary-panel">
+      <h3>Order summary</h3>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>KSh {{ total }}</strong>
+      </div>
+      <div class="summary-row muted">
+        <span>Delivery</span>
+        <strong>Free</strong>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total</span>
+        <strong>KSh {{ total }}</strong>
+      </div>
+      <a href="{% url 'payments:checkout' %}" class="primary-btn checkout-btn">Proceed to checkout</a>
+      <a href="{% url 'cart:clear' %}" class="clear-link">Clear cart</a>
+    </aside>
+  </div>
+{% else %}
+  <div class="empty-cart">
+    <h3>Your cart is empty.</h3>
+    <p>Browse the latest picks and add something you love.</p>
+    <a href="{% url 'products:list' %}" class="primary-btn">Shop products</a>
+  </div>
+{% endif %}
