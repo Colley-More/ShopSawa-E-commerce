@@ -19,22 +19,25 @@ Deploying to Vercel
 
 Vercel detects this Django project from `manage.py` and `ecommerce/wsgi.py`. Import the GitHub repository `Colley-More/ShopSawa-E-commerce` in Vercel and leave the Root Directory set to the repository root. Vercel collects and serves static assets from `STATIC_ROOT` during the build.
 
-Configure these environment variables in the Vercel project for Production and Preview:
+For a no-cost MySQL-compatible option, create a **TiDB Cloud Starter** instance and stay within its free quota (currently 5 GiB row storage, 5 GiB columnar storage, and 50 million request units/month). Starter requires TLS and uses port `4000`; usage beyond the included quota is restricted unless you explicitly increase the spending limit.
+
+Configure these Vercel environment variables for Production (and Preview if needed):
 
 ```text
 DJANGO_SECRET_KEY=<a-long-random-secret>
 DEBUG=False
 DB_ENGINE=django.db.backends.mysql
-DB_NAME=<PlanetScale database name>
-DB_USER=<PlanetScale username>
-DB_PASSWORD=<PlanetScale password>
-DB_HOST=<PlanetScale host>
-DB_PORT=3306
+DB_NAME=test
+DB_USER=<TiDB-generated username including its instance prefix>
+DB_PASSWORD=<TiDB connection password>
+DB_HOST=<TiDB Cloud Starter host>
+DB_PORT=4000
+DB_SSL_MODE=VERIFY_IDENTITY
 ```
 
-Get the database name, host, username, and password from a PlanetScale database connection. Vercel deployment hostnames are allowed automatically. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin (for example, `https://shop.example.com`) to `CSRF_TRUSTED_ORIGINS`. Never commit production credentials or `.env` files.
+Copy the host, generated username, and password from TiDB Cloud's **Connect** dialog. Never commit production credentials or `.env` files. Vercel deployment hostnames are allowed automatically. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin (for example, `https://shop.example.com`) to `CSRF_TRUSTED_ORIGINS`.
 
-After connecting the GitHub repository to Vercel and setting its Production variables, install the Vercel CLI, link this local project, and pull the Production variables before applying database migrations:
+After creating the database and setting the Vercel Production variables, install the Vercel CLI, link this local project, and pull the Production variables before applying database migrations:
 
 ```bash
 npm install --global vercel
@@ -175,4 +178,3 @@ python manage.py migrate
 ```
 
 ```
-

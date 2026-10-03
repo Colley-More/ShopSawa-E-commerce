@@ -124,9 +124,14 @@ else:
             'USER': os.environ.get('DB_USER', 'root'),
             'PASSWORD': os.environ.get('DB_PASSWORD', ''),
             'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
-            'PORT': os.environ.get('DB_PORT', '3306'),
+            'PORT': os.environ.get('DB_PORT', '4000' if IS_VERCEL else '3306'),
             'OPTIONS': {
                 'charset': 'utf8mb4',
+                **(
+                    {'ssl_mode': os.environ.get('DB_SSL_MODE', 'VERIFY_IDENTITY')}
+                    if IS_VERCEL
+                    else {}
+                ),
             },
             'CONN_MAX_AGE': 0 if IS_VERCEL else 60,
         }
