@@ -36,15 +36,7 @@ DB_PORT=4000
 
 Copy the host, generated username, and password from TiDB Cloud's **Connect** dialog. Never commit production credentials or `.env` files. Vercel deployment hostnames are allowed automatically. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin (for example, `https://shop.example.com`) to `CSRF_TRUSTED_ORIGINS`.
 
-After creating the database and setting the Vercel Production variables, install the Vercel CLI, link this local project, and pull the Production variables before applying database migrations:
-
-```bash
-npm install --global vercel
-vercel login
-vercel link
-vercel env pull .env.local --environment=production
-python manage.py migrate --noinput
-```
+The Vercel project Build Command is configured as `python manage.py migrate --noinput && python manage.py collectstatic --noinput`. Each deployment applies pending database migrations before publishing the app, so no separate production migration command is needed.
 
 The Vercel function filesystem is ephemeral, so SQLite and uploaded media cannot be used as persistent production storage. Product images bundled in `Images/` are collected as static assets; configure external object storage before relying on runtime image uploads.
 
