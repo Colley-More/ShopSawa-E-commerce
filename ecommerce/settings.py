@@ -128,7 +128,7 @@ else:
             'OPTIONS': {
                 'charset': 'utf8mb4',
                 **(
-                    {'ssl_mode': os.environ.get('DB_SSL_MODE', 'VERIFY_IDENTITY')}
+                    {'ssl_verify_cert': True, 'ssl_verify_identity': True}
                     if IS_VERCEL
                     else {}
                 ),

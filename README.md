@@ -32,7 +32,6 @@ DB_USER=<TiDB-generated username including its instance prefix>
 DB_PASSWORD=<TiDB connection password>
 DB_HOST=<TiDB Cloud Starter host>
 DB_PORT=4000
-DB_SSL_MODE=VERIFY_IDENTITY
 ```
 
 Copy the host, generated username, and password from TiDB Cloud's **Connect** dialog. Never commit production credentials or `.env` files. Vercel deployment hostnames are allowed automatically. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin (for example, `https://shop.example.com`) to `CSRF_TRUSTED_ORIGINS`.
@@ -147,7 +146,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 ```
 
-4. Install `mysqlclient`. On Windows you may need Visual C++ build tools. If installing fails, use WSL or Docker (example Docker command below).
+4. Install the project dependencies:
 
 ```powershell
 # inside your virtualenv
@@ -171,7 +170,6 @@ python manage.py seed_data
 ```
 
 Troubleshooting notes:
-- If `mysqlclient` fails to build on Windows, install the "Build Tools for Visual Studio" C++ workload or use the prebuilt wheel for your Python version.
 - If migrations show missing tables, ensure the `.env` is present and `DB_ENGINE` is set to `django.db.backends.mysql` before running `migrate`.
 python manage.py makemigrations
 python manage.py migrate

@@ -4,5 +4,5 @@ Pillow
 celery
 redis
 django-tailwind
-mysqlclient
+PyMySQL>=1.1.1
 python-dotenv
