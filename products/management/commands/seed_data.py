@@ -88,7 +88,8 @@ class Command(BaseCommand):
                 'description': 'Storage organizer that keeps everyday household items neat and accessible.',
                 'price': '32.00',
                 'category': 'home',
-                'image_name': 'home-organizer.jpg',
+                'image_name': 'home-organizer.svg',
+                'image_url': '/images/home-organizer.svg',
                 'image_url': '/images/home-organizer.jpg',
             },
             {
