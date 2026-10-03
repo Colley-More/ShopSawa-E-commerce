@@ -14,6 +14,38 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+Deploying to Vercel
+-------------------
+
+Vercel detects this Django project from `manage.py` and `ecommerce/wsgi.py`. Import the GitHub repository `Colley-More/ShopSawa-E-commerce` in Vercel and leave the Root Directory set to the repository root. Vercel collects and serves static assets from `STATIC_ROOT` during the build.
+
+Configure these environment variables in the Vercel project for Production and Preview:
+
+```text
+DJANGO_SECRET_KEY=<a-long-random-secret>
+DEBUG=False
+DB_ENGINE=django.db.backends.mysql
+DB_NAME=<PlanetScale database name>
+DB_USER=<PlanetScale username>
+DB_PASSWORD=<PlanetScale password>
+DB_HOST=<PlanetScale host>
+DB_PORT=3306
+```
+
+Get the database name, host, username, and password from a PlanetScale database connection. Vercel deployment hostnames are allowed automatically. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin (for example, `https://shop.example.com`) to `CSRF_TRUSTED_ORIGINS`. Never commit production credentials or `.env` files.
+
+After connecting the GitHub repository to Vercel and setting its Production variables, install the Vercel CLI, link this local project, and pull the Production variables before applying database migrations:
+
+```bash
+npm install --global vercel
+vercel login
+vercel link
+vercel env pull .env.local --environment=production
+python manage.py migrate --noinput
+```
+
+The Vercel function filesystem is ephemeral, so SQLite and uploaded media cannot be used as persistent production storage. Product images bundled in `Images/` are collected as static assets; configure external object storage before relying on runtime image uploads.
+
 Notes:
 - Fill `payments/daraja.py` with your Daraja credentials (CONSUMER_KEY, CONSUMER_SECRET, SHORTCODE, PASSKEY, CALLBACK_URL).
 
@@ -143,7 +175,4 @@ python manage.py migrate
 ```
 
 ```
-
-
-
 

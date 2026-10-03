@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
   <section class="showcase">
@@ -28,21 +29,21 @@
 
     <div class="category-grid">
       <a href="{% url 'products:list' %}?category=tech" class="category-showcase tech-card">
-        <img src="/images/gaming-laptop.jpg" alt="Tech deals">
+        <img src="{% static 'images/gaming-laptop.jpg' %}" alt="Tech deals">
         <div class="showcase-copy">
           <span>Latest tech</span>
           <strong>Laptops &amp; gadgets</strong>
         </div>
       </a>
       <a href="{% url 'products:list' %}?category=home" class="category-showcase home-card">
-        <img src="/images/air-fryer.jpg" alt="Home essentials">
+        <img src="{% static 'images/air-fryer.jpg' %}" alt="Home essentials">
         <div class="showcase-copy">
           <span>Home must-haves</span>
           <strong>Smart living</strong>
         </div>
       </a>
       <a href="{% url 'products:list' %}?category=lifestyle" class="category-showcase lifestyle-card">
-        <img src="/images/running-shoes.jpg" alt="Lifestyle picks">
+        <img src="{% static 'images/running-shoes.jpg' %}" alt="Lifestyle picks">
         <div class="showcase-copy">
           <span>Style &amp; comfort</span>
           <strong>Daily essentials</strong>
@@ -70,7 +71,7 @@
               {% elif p.image_url %}
                 <img src="{{ p.image_url }}" alt="{{ p.name }}">
               {% else %}
-                <img src="/images/gaming-laptop.jpg" alt="{{ p.name }}">
+                <img src="{% static 'images/gaming-laptop.jpg' %}" alt="{{ p.name }}">
               {% endif %}
             </div>
             <div class="product-info">

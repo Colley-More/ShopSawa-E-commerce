@@ -12,6 +12,7 @@ ENV/
 # Django / local
 db.sqlite3
 e-commerce
+*.sql
 *.log
 local_settings.py
 media/
@@ -25,6 +26,7 @@ staticfiles/
 .vscode/
 *.sublime-project
 *.sublime-workspace
+.vercel/
 
 # OS
 .DS_Store

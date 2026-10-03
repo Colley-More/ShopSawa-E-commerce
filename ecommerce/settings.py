@@ -1,19 +1,51 @@
 """Minimal Django settings for local development scaffold."""
 from pathlib import Path
 import os
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load .env if present (easier local configuration for XAMPP/MySQL)
-env_path = BASE_DIR / '.env'
-if env_path.exists():
-    load_dotenv(env_path)
+IS_VERCEL = os.environ.get('VERCEL') == '1'
+if not IS_VERCEL:
+    env_path = BASE_DIR / '.env'
+    if env_path.exists():
+        load_dotenv(env_path)
+    local_env_path = BASE_DIR / '.env.local'
+    if local_env_path.exists():
+        load_dotenv(local_env_path, override=True)
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'replace-this-with-a-secure-key')
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY')
+if IS_VERCEL and not SECRET_KEY:
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY in the Vercel project environment.')
+SECRET_KEY = SECRET_KEY or 'replace-this-with-a-secure-key'
+DEBUG = os.environ.get('DEBUG', 'False' if IS_VERCEL else 'True').lower() == 'true'
 DEFAULT_ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '').split(',') if os.environ.get('ALLOWED_HOSTS') else DEFAULT_ALLOWED_HOSTS
+VERCEL_HOSTS = [
+    os.environ[key]
+    for key in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL')
+    if os.environ.get(key)
+]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in ','.join(
+        DEFAULT_ALLOWED_HOSTS + VERCEL_HOSTS + [os.environ.get('ALLOWED_HOSTS', '')]
+    ).split(',')
+    if host.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    f'https://{host}'
+    for host in VERCEL_HOSTS
+]
+CSRF_TRUSTED_ORIGINS += [
+    origin.strip()
+    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+if IS_VERCEL:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = not DEBUG
+    CSRF_COOKIE_SECURE = not DEBUG
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 
@@ -61,8 +93,13 @@ TEMPLATES = [
 WSGI_APPLICATION = 'ecommerce.wsgi.application'
 
 # Database configuration: supports MySQL or SQLite (fallback)
-DB_ENGINE = os.environ.get('DB_ENGINE', 'django.db.backends.sqlite3')
+DB_ENGINE = os.environ.get(
+    'DB_ENGINE',
+    'django.db.backends.mysql' if IS_VERCEL else 'django.db.backends.sqlite3',
+)
 if 'sqlite' in DB_ENGINE.lower():
+    if IS_VERCEL:
+        raise ImproperlyConfigured('Vercel deployments require a persistent MySQL database.')
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -70,6 +107,16 @@ if 'sqlite' in DB_ENGINE.lower():
         }
     }
 else:
+    if IS_VERCEL:
+        missing_database_settings = [
+            key for key in ('DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_HOST')
+            if not os.environ.get(key)
+        ]
+        if missing_database_settings:
+            raise ImproperlyConfigured(
+                'Set these Vercel database environment variables: '
+                + ', '.join(missing_database_settings)
+            )
     DATABASES = {
         'default': {
             'ENGINE': DB_ENGINE,
@@ -81,6 +128,7 @@ else:
             'OPTIONS': {
                 'charset': 'utf8mb4',
             },
+            'CONN_MAX_AGE': 0 if IS_VERCEL else 60,
         }
     }
 
@@ -93,7 +141,10 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-MEDIA_URL = '/images/'
+if IS_VERCEL:
+    STATICFILES_DIRS.append(('images', BASE_DIR / 'Images'))
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_URL = '/static/images/' if IS_VERCEL else '/images/'
 MEDIA_ROOT = BASE_DIR / 'Images'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -105,4 +156,3 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TASK_ALWAYS_EAGER = os.environ.get('CELERY_TASK_ALWAYS_EAGER', 'True') == 'True'
-
