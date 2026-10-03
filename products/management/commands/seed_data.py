@@ -1,3 +1,5 @@
+import os
+
 from django.core.management.base import BaseCommand
 from products.models import Product
 
@@ -136,14 +138,20 @@ class Command(BaseCommand):
         ]
 
         for item in sample:
+            image = '' if os.environ.get('VERCEL') == '1' else item['image_name']
+            image_url = (
+                f"/static/images/{item['image_name']}"
+                if os.environ.get('VERCEL') == '1'
+                else item.get('image_url', '')
+            )
             p, created = Product.objects.get_or_create(
                 name=item['name'],
                 defaults={
                     'description': item['description'],
                     'price': item['price'],
                     'category': item['category'],
-                    'image': item['image_name'],
-                    'image_url': item.get('image_url', ''),
+                    'image': image,
+                    'image_url': image_url,
                 },
             )
             if created:
@@ -153,15 +161,15 @@ class Command(BaseCommand):
                     p.description != item['description']
                     or str(p.price) != str(item['price'])
                     or p.category != item['category']
-                    or (p.image.name if p.image else '') != item['image_name']
-                    or p.image_url != item.get('image_url', '')
+                    or (p.image.name if p.image else '') != image
+                    or p.image_url != image_url
                 )
                 if needs_update:
                     p.description = item['description']
                     p.price = item['price']
                     p.category = item['category']
-                    p.image = item['image_name']
-                    p.image_url = item.get('image_url', '')
+                    p.image = image
+                    p.image_url = image_url
                     p.save(update_fields=['description', 'price', 'category', 'image', 'image_url'])
                     self.stdout.write(self.style.SUCCESS(f"Updated product: {p.name}"))
                 else:
